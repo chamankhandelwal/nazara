@@ -6,6 +6,8 @@ import type { UserRole, UserStatus } from "@/models/User";
  * Must NOT import Mongoose, bcryptjs, or Node-only APIs.
  */
 export const authConfig: NextAuthConfig = {
+  secret: process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET,
+  trustHost: true,
   session: {
     strategy: "jwt",
     maxAge: 60 * 60 * 24 * 7, // 7 days

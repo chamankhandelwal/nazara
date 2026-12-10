@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -24,12 +24,11 @@ const DEMO_ACCOUNTS = [
 ];
 
 export function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
   const urlError = searchParams.get("error");
 
   const {
@@ -56,14 +55,17 @@ export function LoginForm() {
         redirect: false,
       });
 
-      if (res?.error) {
-        toast("Invalid email, password, or suspended account.", "error");
+      if (!res || res.error) {
+        const message =
+          res?.error === "CredentialsSignin"
+            ? "Invalid email, password, or suspended account."
+            : "Sign-in could not connect to the server/database. Check /api/health.";
+        toast(message, "error");
         return;
       }
 
       toast("Welcome back to Nazara Stays!", "success");
-      router.push(callbackUrl);
-      router.refresh();
+      window.location.assign(callbackUrl);
     } catch {
       toast("Unable to sign in right now.", "error");
     } finally {

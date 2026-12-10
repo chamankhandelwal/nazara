@@ -26,7 +26,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
 
         const { email, password } = parsed.data;
-        await connectDB();
+        try {
+          await connectDB();
+        } catch (err) {
+          console.error("Auth DB connection failed:", err);
+          throw new Error("Database connection failed");
+        }
 
         const user = await User.findOne({ email: email.toLowerCase() }).lean();
         if (!user) return null;
